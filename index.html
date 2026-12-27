@@ -1,108 +1,13 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d11">
-  <meta name="description" content="عداد ادخار شخصي لتحقيق حلم دراجتك النارية.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>KELMID RIDE FUND</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090d11;--panel:#111820;--line:#25313b;--muted:#8997a3;--white:#f3f6f8;--green:#b8ff3b;--green2:#7acb22;--red:#ff626e}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#263542 0,transparent 45%),var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-    .wrap{width:min(100% - 28px,560px);margin:auto;padding:22px 0 40px}
-    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{font-size:13px;letter-spacing:2.4px;font-weight:900;direction:ltr}.brand span{color:var(--green)}.tag{font-size:10px;color:var(--muted);letter-spacing:1.5px;direction:ltr}
-    .hero{border:1px solid var(--line);border-radius:25px;padding:25px 18px 22px;background:linear-gradient(155deg,#17212a,#0d1319 68%);box-shadow:0 22px 60px #0006;text-align:center;position:relative;overflow:hidden}
-    .hero:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #b8ff3b12;border-radius:50%;top:-185px;left:calc(50% - 130px);box-shadow:0 0 0 24px #b8ff3b08,0 0 0 48px #b8ff3b05}
-    .eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px;position:relative}.remaining{font-size:clamp(43px,13vw,70px);font-weight:900;line-height:1.12;letter-spacing:-2px;direction:ltr;margin:16px 0 5px;font-variant-numeric:tabular-nums;position:relative;overflow-wrap:anywhere}.remaining small{font-size:18px;letter-spacing:1px;color:var(--green);margin-left:7px}
-    .caption{color:var(--muted);font-size:12px}.progress{height:7px;background:#26323c;border-radius:20px;margin:23px 0 10px;overflow:hidden;direction:ltr}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:20px;transition:width .35s}
-    .stats{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);direction:rtl}.stats b{color:var(--white);font-size:13px}
-    .bike{margin:22px auto 0;width:100%;max-width:290px;opacity:.9}
-    .panel{margin-top:15px;padding:19px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.panel h2{font-size:15px;margin:0 0 15px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field label{font-size:11px;color:var(--muted)}input{width:100%;background:#0a1015;border:1px solid #2b3944;border-radius:12px;color:white;padding:14px;font:inherit;font-size:16px;outline:none;direction:ltr;text-align:right}input:focus{border-color:var(--green)}
-    button{border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--green);color:#11180a;width:100%}.secondary{background:#202b34;color:var(--white);border:1px solid #34414c}.danger{background:transparent;color:var(--red);padding:6px 9px;font-size:11px}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hint{font-size:10px;color:var(--muted);line-height:1.7;margin:10px 2px 0}
-    .history-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.history-head h2{margin:0}.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.entry:first-of-type{border-top:0}.entry strong{display:block;font-size:14px;direction:ltr;text-align:right}.entry time{font-size:10px;color:var(--muted)}.empty{color:var(--muted);font-size:12px;text-align:center;padding:14px 0}
-    .footer{text-align:center;color:#64717c;font-size:10px;margin-top:22px;direction:ltr;letter-spacing:1.5px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--green);color:#10170a;padding:11px 17px;border-radius:30px;font-size:12px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
-    .complete{color:var(--green);font-size:13px;font-weight:800;margin-top:10px;display:none}
-    @media(min-width:520px){.wrap{padding-top:32px}.hero{padding:30px 26px}}
-  </style>
-</head>
-<body>
-<main class="wrap">
-  <header><div class="brand">KELMID <span>RIDE FUND</span></div><div class="tag">YOUR DREAM. YOUR PACE.</div></header>
-  <section class="hero" aria-label="عداد الادخار">
-    <div class="eyebrow">المبلغ المتبقي لتحقيق هدفك</div>
-    <div class="remaining" id="remaining">— <small>DH</small></div>
-    <div class="caption" id="targetCaption">أدخل هدفك لتبدأ الرحلة</div>
-    <div class="progress"><i id="progressBar"></i></div>
-    <div class="stats"><span>تم ادخاره <b id="saved">0 DH</b></span><span>الهدف <b id="target">—</b></span></div>
-    <div class="complete" id="complete">🏁 وصلت إلى هدفك! مبروك عليك!</div>
-    <svg class="bike" viewBox="0 0 360 112" fill="none" aria-hidden="true">
-      <circle cx="83" cy="78" r="27" stroke="#a9b5bd" stroke-width="3"/><circle cx="278" cy="78" r="27" stroke="#a9b5bd" stroke-width="3"/>
-      <path d="M83 78L124 43L164 78H111L145 34H204L232 78H164L190 50L225 43L278 78" stroke="#b8ff3b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M145 34L132 25H111M204 34L218 24H241M190 50L172 40" stroke="#d8e0e5" stroke-width="3" stroke-linecap="round"/>
-      <path d="M124 43L153 43L173 60L164 78H111L98 61Z" fill="#b8ff3b" fill-opacity=".16" stroke="#b8ff3b" stroke-width="2"/>
-      <path d="M178 39H208L226 48L213 58H177L164 49Z" fill="#e8edf0" fill-opacity=".12" stroke="#d8e0e5" stroke-width="2"/>
-      <path d="M229 77H250M75 78H91" stroke="#d8e0e5" stroke-width="2"/>
-    </svg>
-  </section>
-
-  <section class="panel">
-    <h2>＋ إضافة مبلغ ادخار</h2>
-    <form id="depositForm">
-      <div class="field"><label for="depositAmount">المبلغ الذي ادخرته (DH)</label><input id="depositAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="مثلاً 500" required></div>
-      <button class="primary" type="submit">إضافة إلى مدخراتي</button>
-    </form>
-    <p class="hint">كل مبلغ تضيفه سيُخصم مباشرة من العداد، وتُحفظ العملية على هذا الهاتف.</p>
-  </section>
-
-  <section class="panel">
-    <h2>⚙️ إعداد هدفك</h2>
-    <form id="goalForm">
-      <div class="field"><label for="goalAmount">ثمن الدراجة أو المبلغ المستهدف (DH)</label><input id="goalAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="أدخل هدفك" required></div>
-      <button class="secondary" type="submit" style="width:100%">حفظ الهدف</button>
-    </form>
-  </section>
-
-  <section class="panel">
-    <div class="history-head"><h2>سجل الادخار</h2><button class="danger" id="clearHistory" type="button">مسح السجل</button></div>
-    <div id="history"><div class="empty">لا توجد عمليات بعد. ابدأ أول عملية ادخار!</div></div>
-  </section>
-  <div class="footer">BUILT FOR THE RIDE AHEAD · KELMID</div>
-</main>
-<div class="toast" id="toast" role="status"></div>
-<script>
-(()=>{
-  const KEY='kelmid-ride-fund-v1';
-  const $=id=>document.getElementById(id);
-  let state={goal:0,entries:[]};
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')state={goal:Number(s.goal)||0,entries:Array.isArray(s.entries)?s.entries:[]}}catch{}
-  const money=n=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:2});
-  const total=()=>state.entries.reduce((a,e)=>a+Number(e.amount||0),0);
-  function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
-  function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
-  function render(){
-    const saved=total(),remaining=Math.max(0,state.goal-saved),pct=state.goal>0?Math.min(100,saved/state.goal*100):0;
-    $('remaining').innerHTML=(state.goal?money(remaining):'—')+' <small>DH</small>';
-    $('targetCaption').textContent=state.goal?(remaining===0?'الهدف تحقق، استمتع بدراجتك!':'واصل الادخار، أنت تقترب من حلمك'):'أدخل هدفك لتبدأ الرحلة';
-    $('saved').textContent=money(saved)+' DH';$('target').textContent=state.goal?money(state.goal)+' DH':'—';
-    $('progressBar').style.width=pct+'%';$('complete').style.display=state.goal&&remaining===0?'block':'none';
-    $('goalAmount').value=state.goal||'';
-    const host=$('history');host.replaceChildren();
-    if(!state.entries.length){host.innerHTML='<div class="empty">لا توجد عمليات بعد. ابدأ أول عملية ادخار!</div>';return}
-    [...state.entries].reverse().forEach(e=>{
-      const row=document.createElement('div');row.className='entry';
-      const info=document.createElement('div');const amount=document.createElement('strong');amount.textContent='+'+money(e.amount)+' DH';const date=document.createElement('time');date.textContent=new Date(e.date).toLocaleString('fr-MA');info.append(amount,date);
-      const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='حذف';del.setAttribute('aria-label','حذف عملية '+money(e.amount));del.addEventListener('click',()=>{if(confirm('هل تريد حذف عملية الادخار هذه؟')){state.entries=state.entries.filter(x=>x.id!==e.id);save();toast('تم حذف العملية')}});row.append(info,del);host.append(row);
-    });
-  }
-  $('goalForm').addEventListener('submit',e=>{e.preventDefault();const v=Number($('goalAmount').value);if(!Number.isFinite(v)||v<=0){toast('أدخل هدفاً صحيحاً');return}if(state.goal&&v<total()&&!confirm('الهدف الجديد أقل من مدخراتك الحالية. هل تريد المتابعة؟'))return;state.goal=v;save();toast('تم حفظ هدفك')});
-  $('depositForm').addEventListener('submit',e=>{e.preventDefault();const v=Number($('depositAmount').value);if(!Number.isFinite(v)||v<=0){toast('أدخل مبلغاً صحيحاً');return}if(!state.goal){toast('أدخل هدفك أولاً');$('goalAmount').focus();return}if(total()>=state.goal){toast('لقد حققت هدفك بالفعل!');return}state.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),amount:v,date:new Date().toISOString()});$('depositAmount').value='';save();toast('تمت إضافة '+money(v)+' DH إلى مدخراتك')});
-  $('clearHistory').addEventListener('click',()=>{if(!state.entries.length){toast('السجل فارغ بالفعل');return}if(confirm('سيتم حذف جميع عمليات الادخار وإعادة المدخرات إلى صفر. هل أنت متأكد؟')){state.entries=[];save();toast('تم مسح السجل')}});
-  render();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-})();
-</script>
-</body>
-</html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090c"><title>KELMID RIDE FUND</title><style>
+:root{color-scheme:dark;--bg:#090a0e;--panel:#14151c;--line:#30313c;--muted:#999ba5;--red:#ed1738;--white:#f5f5f7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -8%,#33202a,transparent 44%),linear-gradient(#0c0d12,#08090c);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(100% - 26px,560px);margin:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom))}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px;direction:ltr}.brand{display:flex;align-items:center;gap:10px}.mark{width:40px;height:40px;border-radius:12px;background:#1c1d25;border:1px solid #49404a;display:grid;place-items:center;color:#fff;font-weight:1000;font-size:19px}.mark i{font-style:normal;color:var(--red)}.brand b{font-size:13px;letter-spacing:1.7px}.brand small{display:block;color:#ff405c;font-size:9px;letter-spacing:2.5px}.edition{font-size:9px;letter-spacing:1px;color:#b5b6bf;border:1px solid #353640;border-radius:22px;padding:8px}.hero{position:relative;overflow:hidden;border:1px solid #373741;border-radius:25px;padding:19px 16px;background:linear-gradient(145deg,#20202a,#111219 60%,#0b0c11);box-shadow:0 22px 55px #0009}.hero:before{content:"";position:absolute;width:270px;height:270px;border:1px solid #ed173822;border-radius:50%;top:-190px;right:-100px;box-shadow:0 0 0 26px #ed17380a,0 0 0 52px #ed173806}.herohead{display:flex;justify-content:space-between;position:relative;z-index:1}.model{font-size:12px;direction:ltr;font-weight:950;letter-spacing:1px}.model em{color:#ff3152;font-style:italic}.kicker{font-size:9px;color:#aeb0b8;letter-spacing:2px;direction:ltr}.status{font-size:8px;color:#ddd;border:1px solid #48404a;border-radius:20px;padding:7px;direction:ltr}.bike{height:142px;display:grid;place-items:center;margin:3px -5px 0}.bike svg{width:100%;max-width:390px;height:145px;filter:drop-shadow(0 9px 13px #000)}.divider{height:1px;background:linear-gradient(90deg,transparent,#65303d,transparent);margin:8px 0 16px}.label{text-align:center;color:#c1c1c8;font-size:11px}.gaugebox{display:flex;justify-content:center;margin:12px 0 8px}.gauge{width:224px;height:224px;border-radius:50%;padding:9px;background:conic-gradient(from -90deg,var(--red) var(--progress,0%),#393943 0);box-shadow:0 0 28px #ed17381c}.inside{width:100%;height:100%;border-radius:50%;border:1px solid #393a45;background:radial-gradient(circle at 50% 35%,#252630,#111219 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}.inside:after{content:"";position:absolute;inset:11px;border:1px dashed #6a6068;border-radius:50%;opacity:.35}.smallcap{font-size:9px;color:#a5a6af;letter-spacing:2px;direction:ltr}.remaining{font-size:clamp(36px,11vw,51px);font-weight:950;line-height:1.12;letter-spacing:-2px;direction:ltr;max-width:190px;overflow-wrap:anywhere;margin:8px 0 3px;font-variant-numeric:tabular-nums}.dh{font-size:11px;color:#ff405c;font-weight:900;letter-spacing:2px}.motivation{text-align:center;color:#b5b6bf;font-size:11px;min-height:18px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.stat{background:#ffffff07;border:1px solid #ffffff13;border-radius:13px;padding:11px}.stat span{display:block;font-size:9px;color:#a0a1ab;margin-bottom:5px}.stat strong{font-size:14px;direction:ltr;display:block}.stat em{font-style:normal;font-size:9px;color:#aaa}.complete{display:none;text-align:center;color:#ff4b67;font-weight:900;font-size:12px;margin-top:12px}.panel{margin-top:13px;padding:17px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#181921,#101116);box-shadow:0 8px 24px #0004}.head{display:flex;align-items:center;gap:9px;margin-bottom:14px}.ico{width:28px;height:28px;border-radius:9px;background:#ed17381c;color:#ff4965;display:grid;place-items:center;font-weight:900;font-size:17px}.panel h2{font-size:13px;margin:0}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field label{font-size:10px;color:#a5a6b0}input{width:100%;background:#090a0f;border:1px solid #383944;border-radius:12px;color:#fff;padding:14px;font-size:17px;outline:none;direction:ltr;text-align:right;font-weight:700}input:focus{border-color:var(--red);box-shadow:0 0 0 3px #ed17381b}button{border:0;border-radius:12px;padding:13px 15px;font:inherit;font-weight:850}.primary{width:100%;background:linear-gradient(100deg,#c90e2c,#f22949);color:white;box-shadow:0 7px 20px #ed17382b}.secondary{width:100%;background:#282a34;color:white;border:1px solid #444651}.hint{font-size:10px;color:#888a95;line-height:1.8;margin:10px 2px 0}.historyhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.historyhead .head{margin:0}.danger{background:transparent;color:#ff7185;border:1px solid #692a38;padding:6px 8px;font-size:10px}.entry{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-top:1px solid #2c2d37}.entry strong{display:block;font-size:14px;direction:ltr}.entry time{font-size:9px;color:#9698a2}.empty{text-align:center;color:#898b95;font-size:11px;padding:17px 0}.footer{text-align:center;color:#6c6e79;font-size:9px;margin-top:22px;direction:ltr;letter-spacing:2px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#eee;color:#111;padding:11px 17px;border-radius:30px;font-size:11px;font-weight:900;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:360px){.gauge{width:205px;height:205px}.bike{height:120px}.bike svg{height:125px}}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">K<i>↗</i></div><div><b>KELMID</b><small>RIDE FUND</small></div></div><div class="edition">DREAM BUILD · 300RR</div></header>
+<section class="hero"><div class="herohead"><div><div class="kicker">YOUR NEXT MACHINE</div><div class="model">VOGE <em>300RR</em></div></div><div class="status">● DREAM IN PROGRESS</div></div>
+<div class="bike" aria-hidden="true"><svg viewBox="0 0 420 170" fill="none"><ellipse cx="210" cy="151" rx="142" ry="7" fill="#000" opacity=".6"/><circle cx="102" cy="119" r="39" stroke="#858792" stroke-width="7"/><circle cx="102" cy="119" r="28" stroke="#373943" stroke-width="2"/><circle cx="321" cy="119" r="39" stroke="#858792" stroke-width="7"/><circle cx="321" cy="119" r="28" stroke="#373943" stroke-width="2"/><path d="m102 119 54-48 50 48h-76l35-58h74l36 58h-69l35-42 38-9 42 51" stroke="#b8bac3" stroke-width="5" stroke-linecap="round"/><path d="m143 72 29-34 78 1 31 27-26 24h-83z" fill="#20222b" stroke="#60626d" stroke-width="2"/><path d="m178 40 17-20 61 2 23 18-30 8h-52z" fill="#292b35" stroke="#92949d" stroke-width="2"/><path d="m154 72 28-23 43 4 25 24-23 24h-57z" fill="#101219" stroke="#ed1738" stroke-width="2.5"/><path d="m218 76 43-28 43 10 25 29-41 14h-58z" fill="#1a1c25" stroke="#858792" stroke-width="2"/><path d="m276 57 37-13 25 8-13 15-33 4z" fill="#292b34" stroke="#c4c5cb" stroke-width="2"/><path d="m325 51 23-15 18 5-18 22-16 5m-170 20-19 34-34 12 49-4 28-24" stroke="#aeb0b8" stroke-width="4" stroke-linecap="round"/><path d="m348 41 20-9 12 2-13 12" stroke="#ed1738" stroke-width="3"/><path d="m174 48 46-3 27 9-31 8-43-3z" fill="#0b0c11" stroke="#ed1738" stroke-width="2"/><path d="m335 87 25 7-14 9-20-5z" fill="#f3f3f5" opacity=".8"/></svg></div><div class="divider"></div>
+<div class="label">المبلغ المتبقي للوصول إلى حلمك</div><div class="gaugebox"><div class="gauge" id="gauge"><div class="inside"><div class="smallcap">REMAINING</div><div class="remaining" id="remaining">—</div><div class="dh">MOROCCAN DH</div></div></div></div>
+<div class="motivation" id="targetCaption">كل رحلة عظيمة تبدأ بخطوة صغيرة.</div><div class="stats"><div class="stat"><span>إجمالي ما ادخرته</span><strong id="saved">0 <em>DH</em></strong></div><div class="stat"><span>هدفك المالي</span><strong id="target">—</strong></div></div><div class="complete" id="complete">🏁 وصلت إلى خط النهاية — مبروك عليك!</div></section>
+<section class="panel"><div class="head"><div class="ico">＋</div><h2>إضافة دفعة ادخار</h2></div><form id="depositForm"><div class="field"><label for="depositAmount">المبلغ الذي أضفته إلى مدخراتك (DH)</label><input id="depositAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="مثلاً 500" required></div><button class="primary" type="submit">تأكيد الإيداع ←</button></form><p class="hint">كل إيداع سيُخصم مباشرة من العداد. بياناتك محفوظة محلياً على هذا الهاتف.</p></section>
+<section class="panel"><div class="head"><div class="ico">◎</div><h2>ضبط هدف الرحلة</h2></div><form id="goalForm"><div class="field"><label for="goalAmount">ثمن الدراجة أو المبلغ الذي تريد جمعه (DH)</label><input id="goalAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="حدد هدفك المالي" required></div><button class="secondary" type="submit">حفظ الهدف</button></form></section>
+<section class="panel"><div class="historyhead"><div class="head"><div class="ico">≡</div><h2>سجل رحلتك</h2></div><button class="danger" id="clearHistory" type="button">مسح السجل</button></div><div id="history"><div class="empty">لا توجد عمليات بعد. أول إيداع يبدأ الحكاية.</div></div></section>
+<div class="footer">RIDE DIFFERENT · KELMID MOTORSPORT</div></main><div class="toast" id="toast" role="status"></div>
+<script>(()=>{const KEY='kelmid-ride-fund-v1',$=id=>document.getElementById(id);let state={goal:0,entries:[]};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')state={goal:Number(s.goal)||0,entries:Array.isArray(s.entries)?s.entries:[]}}catch{}const money=n=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:2}),total=()=>state.entries.reduce((a,e)=>a+Number(e.amount||0),0);function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}function render(){const saved=total(),remaining=Math.max(0,state.goal-saved),pct=state.goal>0?Math.min(100,saved/state.goal*100):0;$('remaining').textContent=state.goal?money(remaining):'—';$('gauge').style.setProperty('--progress',pct+'%');$('targetCaption').textContent=state.goal?(remaining===0?'الهدف تحقق، استمتع بدراجتك!':'كلما ادخرت أكثر اقتربت من VOGE 300RR.'):'كل رحلة عظيمة تبدأ بخطوة صغيرة.';$('saved').innerHTML=money(saved)+' <em>DH</em>';$('target').textContent=state.goal?money(state.goal)+' DH':'—';$('complete').style.display=state.goal&&remaining===0?'block':'none';$('goalAmount').value=state.goal||'';const host=$('history');host.replaceChildren();if(!state.entries.length){host.innerHTML='<div class="empty">لا توجد عمليات بعد. أول إيداع يبدأ الحكاية.</div>';return}[...state.entries].reverse().forEach(e=>{const row=document.createElement('div');row.className='entry';const info=document.createElement('div'),amount=document.createElement('strong'),date=document.createElement('time');amount.textContent='+'+money(e.amount)+' DH';date.textContent=new Date(e.date).toLocaleString('fr-MA');info.append(amount,date);const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='حذف';del.addEventListener('click',()=>{if(confirm('هل تريد حذف عملية الادخار هذه؟')){state.entries=state.entries.filter(x=>x.id!==e.id);save();toast('تم حذف العملية')}});row.append(info,del);host.append(row)})}$('goalForm').addEventListener('submit',e=>{e.preventDefault();const v=Number($('goalAmount').value);if(!Number.isFinite(v)||v<=0){toast('أدخل هدفاً صحيحاً');return}if(state.goal&&v<total()&&!confirm('الهدف الجديد أقل من مدخراتك الحالية. هل تريد المتابعة؟'))return;state.goal=v;save();toast('تم حفظ هدفك')});$('depositForm').addEventListener('submit',e=>{e.preventDefault();const v=Number($('depositAmount').value);if(!Number.isFinite(v)||v<=0){toast('أدخل مبلغاً صحيحاً');return}if(!state.goal){toast('حدد هدفك أولاً');$('goalAmount').focus();return}if(total()>=state.goal){toast('لقد حققت هدفك بالفعل!');return}state.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),amount:v,date:new Date().toISOString()});$('depositAmount').value='';save();toast('تمت إضافة '+money(v)+' DH إلى مدخراتك')});$('clearHistory').addEventListener('click',()=>{if(!state.entries.length){toast('السجل فارغ بالفعل');return}if(confirm('سيتم حذف جميع عمليات الادخار وإعادة المدخرات إلى صفر. هل أنت متأكد؟')){state.entries=[];save();toast('تم مسح السجل')}});render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{})})();</script></body></html>
