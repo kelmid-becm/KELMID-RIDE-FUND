@@ -27,9 +27,9 @@ class SavingWidgetProvider : AppWidgetProvider() {
 
         private fun updateOne(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val goal = prefs.getLong("goal", 0L)
-            val saved = prefs.getLong("saved", 0L)
-            val left = prefs.getLong("left", 0L)
+            val goal = prefs.getLong("goal", 0L) / 100.0
+            val saved = prefs.getLong("saved", 0L) / 100.0
+            val left = prefs.getLong("left", 0L) / 100.0
             val progress = prefs.getInt("progress", 0).coerceIn(0, 100)
             val lang = prefs.getString("lang", "ar") ?: "ar"
             val locale = when (lang) {
