@@ -11,6 +11,8 @@ import android.webkit.WebViewClient
 import android.webkit.JavascriptInterface
 import android.content.Context
 import kotlin.math.roundToLong
+import android.util.Base64
+import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -96,7 +98,7 @@ class MainActivity : Activity() {
 
 private class SavingWidgetBridge(private val context: Context) {
     @JavascriptInterface
-    fun updateWidget(goal: Double, saved: Double, left: Double, progress: Double, lang: String) {
+    fun updateWidget(goal: Double, saved: Double, left: Double, progress: Double, lang: String, title: String, photoData: String, opacity: Int, zoom: Int) {
         fun cents(value: Double) = (value.coerceAtLeast(0.0) * 100.0).roundToLong()
         context.getSharedPreferences("saving_widget", Context.MODE_PRIVATE).edit()
             .putLong("goal", cents(goal))
@@ -104,7 +106,22 @@ private class SavingWidgetBridge(private val context: Context) {
             .putLong("left", cents(left))
             .putInt("progress", progress.toInt().coerceIn(0, 100))
             .putString("lang", lang)
+            .putString("title", title.take(48))
+            .putInt("photoOpacity", opacity.coerceIn(5, 100))
+            .putInt("photoZoom", zoom.coerceIn(70, 180))
             .apply()
+        try {
+            if (photoData.startsWith("data:image/")) {
+                val encoded = photoData.substringAfter(",")
+                val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                val hash = bytes.contentHashCode().toString()
+                val prefs = context.getSharedPreferences("saving_widget", Context.MODE_PRIVATE)
+                if (prefs.getString("photoHash", "") != hash) {
+                    File(context.filesDir, "saving_widget_bg.jpg").writeBytes(bytes)
+                    prefs.edit().putString("photoHash", hash).apply()
+                }
+            }
+        } catch (_: Exception) { }
         SavingWidgetProvider.refresh(context)
     }
 }
