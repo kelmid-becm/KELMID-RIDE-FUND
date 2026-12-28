@@ -8,6 +8,9 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.JavascriptInterface
+import android.content.Context
+import kotlin.math.roundToLong
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -20,6 +23,7 @@ class MainActivity : Activity() {
         window.navigationBarColor = android.graphics.Color.rgb(9, 13, 17)
         window.decorView.systemUiVisibility = 0
         webView = WebView(this)
+        webView.addJavascriptInterface(SavingWidgetBridge(this), "SavingWidget")
         webView.setBackgroundColor(android.graphics.Color.rgb(9, 13, 17))
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -86,5 +90,21 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FILE_CHOOSER_REQUEST = 4107
+    }
+}
+
+
+private class SavingWidgetBridge(private val context: Context) {
+    @JavascriptInterface
+    fun updateWidget(goal: Double, saved: Double, left: Double, progress: Double, lang: String) {
+        fun cents(value: Double) = (value.coerceAtLeast(0.0) * 100.0).roundToLong()
+        context.getSharedPreferences("saving_widget", Context.MODE_PRIVATE).edit()
+            .putLong("goal", cents(goal))
+            .putLong("saved", cents(saved))
+            .putLong("left", cents(left))
+            .putInt("progress", progress.toInt().coerceIn(0, 100))
+            .putString("lang", lang)
+            .apply()
+        SavingWidgetProvider.refresh(context)
     }
 }
