@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -12,6 +13,18 @@ import android.webkit.WebViewClient
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    private inner class WidgetBridge {
+        @JavascriptInterface
+        fun updateSavings(goal: Double, saved: Double) {
+            val prefs = getSharedPreferences(SavingWidgetProvider.PREFS, MODE_PRIVATE)
+            prefs.edit()
+                .putLong(SavingWidgetProvider.KEY_GOAL, goal.toLong())
+                .putLong(SavingWidgetProvider.KEY_SAVED, saved.toLong())
+                .apply()
+            runOnUiThread { SavingWidgetProvider.refresh(this@MainActivity) }
+        }
+    }
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,6 +39,7 @@ class MainActivity : Activity() {
         webView.settings.allowFileAccess = true
         webView.settings.allowContentAccess = true
         webView.settings.javaScriptCanOpenWindowsAutomatically = false
+        webView.addJavascriptInterface(WidgetBridge(), "SavingWidget")
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
@@ -66,9 +80,7 @@ class MainActivity : Activity() {
             filePathCallback = null
             val selected = if (resultCode == Activity.RESULT_OK) {
                 WebChromeClient.FileChooserParams.parseResult(resultCode, data)
-            } else {
-                null
-            }
+            } else null
             callback.onReceiveValue(selected)
         }
     }
