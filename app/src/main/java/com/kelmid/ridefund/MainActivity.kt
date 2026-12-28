@@ -96,7 +96,7 @@ class MainActivity : Activity() {
 }
 
 
-private class SavingWidgetBridge(private val context: Context) {
+class SavingWidgetBridge(private val context: Context) {
     @JavascriptInterface
     fun updateWidget(goal: Double, saved: Double, left: Double, progress: Double, lang: String, title: String, photoData: String, opacity: Int, zoom: Int) {
         fun cents(value: Double) = (value.coerceAtLeast(0.0) * 100.0).roundToLong()
